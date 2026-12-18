@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https:; script-src 'sha256-WI52C/yLTXKNxf7Okox98oimMSBm6w2lBL1id/o1Uv0='; style-src 'sha256-fFtX1FCQHY9tGCO1dl9tFNaITIJB5XCD9uve2B8IW48='; base-uri 'none'; form-action 'none'">
+<title>Доступ</title>
+<style>
+:root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --fg:#1b1d21; --mut:#6b7280; --acc:#2563eb; --ok:#15803d; --bad:#b91c1c; --bd:#e5e7eb; }
+@media (prefers-color-scheme: dark) { :root { --bg:#111317; --card:#1b1e24; --fg:#e8eaee; --mut:#9aa1ad; --acc:#5b8cff; --ok:#4ade80; --bad:#f87171; --bd:#2a2e36; } }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--fg); }
+main { max-width:440px; margin:0 auto; padding:24px 16px 40px; }
+.card { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:20px; }
+h1 { font-size:20px; margin:0 0 14px; }
+button, a.btn { display:block; width:100%; padding:14px; margin-top:10px; border:0; border-radius:10px; font:600 16px system-ui, sans-serif; text-align:center; text-decoration:none; cursor:pointer; background:var(--acc); color:#fff; }
+button.sec, a.btn.sec { background:transparent; color:var(--acc); border:1px solid var(--bd); }
+button:disabled { opacity:.55; cursor:default; }
+.st { margin:14px 0 4px; font-weight:600; }
+.ok { color:var(--ok); } .bad { color:var(--bad); } .mut { color:var(--mut); font-size:14px; }
+.addr { display:flex; gap:8px; align-items:center; margin-top:12px; }
+.addr code { flex:1; padding:12px; border:1px solid var(--bd); border-radius:10px; font:15px ui-monospace, monospace; overflow-wrap:anywhere; }
+.addr button { width:auto; margin:0; padding:12px 14px; }
+.timer { font:600 32px ui-monospace, monospace; margin:6px 0 0; }
+ul { padding-left:18px; margin:16px 0 0; } li { margin:4px 0; }
+.hide { display:none; }
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+  <h1>Удалённый доступ</h1>
+  <div id="err" class="bad hide"></div>
+  <div id="ui" class="hide">
+    <button id="go">Открыть доступ</button>
+    <div id="st" class="st hide"></div>
+    <div id="res" class="hide">
+      <div class="mut">Открыто ещё (новое подключение):</div>
+      <div id="tm" class="timer">3:00</div>
+      <div class="addr"><code id="ad"></code><button id="cp" class="sec">Скопировать</button></div>
+      <a id="rdp" class="btn sec" href="#">Открыть в приложении RDP</a>
+      <button id="again" class="sec">Постучать ещё раз</button>
+    </div>
+  </div>
+  <ul class="mut">
+    <li>Открывай эту страницу на том же устройстве (или в той же сети), с которого будешь подключаться.</li>
+    <li>VPN и iCloud Private Relay на это время выключи.</li>
+    <li>Если не открылось из Telegram — в боте зажми кнопку, «Скопировать ссылку», и открой её в Chrome или Safari.</li>
+    <li>Уже начатое подключение через 3 минуты не обрывается.</li>
+  </ul>
+</div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const fail = m => { $('err').textContent = m; $('err').classList.remove('hide'); $('ui').classList.add('hide'); };
+  const parts = decodeURIComponent(location.hash.slice(1)).split(',');
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  const ipOk = s => /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/.test(s);
+  const portOk = s => /^\d{1,5}$/.test(s) && +s >= 1 && +s <= 65535;
+  if (parts.length !== 6 || !ipOk(parts[0]) || !parts.slice(1).every(portOk)) {
+    fail('Ссылка неполная или устарела. Запроси новую в боте.');
+    return;
+  }
+  const gw = parts[0], knock = parts.slice(1, 5).map(Number), rdp = Number(parts[5]);
+  const addr = gw + ':' + rdp;
+  $('ui').classList.remove('hide');
+  $('ad').textContent = addr;
+  $('rdp').href = 'rdp://full%20address=s:' + addr;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const hit = async (port, ms) => {
+    const c = new AbortController();
+    const t = setTimeout(() => c.abort(), ms);
+    const t0 = Date.now();
+    let timedOut = false;
+    try { await fetch('https://' + gw + ':' + port + '/', { mode: 'no-cors', cache: 'no-store', signal: c.signal }); }
+    catch (e) { timedOut = e && e.name === 'AbortError'; }
+    clearTimeout(t);
+    return { timedOut, ms: Date.now() - t0 };
+  };
+  let timer = null;
+  const countdown = () => {
+    clearInterval(timer);
+    const end = Date.now() + 180000;
+    const tick = () => {
+      const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+      $('tm').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      if (!s) { clearInterval(timer); $('tm').classList.add('bad'); }
+    };
+    $('tm').classList.remove('bad');
+    tick(); timer = setInterval(tick, 1000);
+  };
+  const st = (t, cls) => { $('st').textContent = t; $('st').className = 'st ' + (cls || ''); };
+  const run = async () => {
+    $('go').disabled = $('again').disabled = true;
+    $('st').classList.remove('hide');
+    for (let i = 0; i < knock.length; i++) {
+      st('Стучу… ' + (i + 1) + ' из ' + knock.length);
+      await hit(knock[i], 400);
+      await sleep(200);
+    }
+    st('Проверяю порт…');
+    const r = await hit(rdp, 5000);
+    if (!r.timedOut) st('✅ Порт, похоже, открыт. Подключайся.', 'ok');
+    else st('⚠️ Порт, похоже, закрыт. Выключи VPN и постучи ещё раз.', 'bad');
+    $('go').classList.add('hide');
+    $('res').classList.remove('hide');
+    countdown();
+    $('again').disabled = false;
+  };
+  $('go').addEventListener('click', run);
+  $('again').addEventListener('click', run);
+  $('cp').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(addr); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($('ad')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); }
+    $('cp').textContent = 'Готово';
+    setTimeout(() => { $('cp').textContent = 'Скопировать'; }, 1500);
+  });
+})();
+</script>
+</body>
+</html>
