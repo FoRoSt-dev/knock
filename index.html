@@ -2,121 +2,196 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https:; script-src 'sha256-WI52C/yLTXKNxf7Okox98oimMSBm6w2lBL1id/o1Uv0='; style-src 'sha256-fFtX1FCQHY9tGCO1dl9tFNaITIJB5XCD9uve2B8IW48='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https:; script-src https://telegram.org/js/telegram-web-app.js 'sha256-OgH86X6yzZjSwLNuLR2oDEfWGahHctcreP37m7VExzc='; style-src 'sha256-atIpyPoGMJdg+MXjJyAATUBOK1aP00IqwSnBRnnyN20='; img-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Доступ</title>
 <style>
-:root { color-scheme: light dark; --bg:#f6f7f9; --card:#fff; --fg:#1b1d21; --mut:#6b7280; --acc:#2563eb; --ok:#15803d; --bad:#b91c1c; --bd:#e5e7eb; }
-@media (prefers-color-scheme: dark) { :root { --bg:#111317; --card:#1b1e24; --fg:#e8eaee; --mut:#9aa1ad; --acc:#5b8cff; --ok:#4ade80; --bad:#f87171; --bd:#2a2e36; } }
-* { box-sizing: border-box; }
-body { margin:0; font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--fg); }
-main { max-width:440px; margin:0 auto; padding:24px 16px 40px; }
-.card { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:20px; }
-h1 { font-size:20px; margin:0 0 14px; }
-button, a.btn { display:block; width:100%; padding:14px; margin-top:10px; border:0; border-radius:10px; font:600 16px system-ui, sans-serif; text-align:center; text-decoration:none; cursor:pointer; background:var(--acc); color:#fff; }
-button.sec, a.btn.sec { background:transparent; color:var(--acc); border:1px solid var(--bd); }
-button:disabled { opacity:.55; cursor:default; }
-.st { margin:14px 0 4px; font-weight:600; }
+:root { color-scheme: light dark; --bg:#f1f2f6; --card:#fff; --fg:#14161a; --mut:#707784; --acc:#2a8bf2; --acc-fg:#fff; --ok:#1f9d55; --bad:#e0413a; --bd:rgba(127,127,127,.18); }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1115; --card:#1a1d23; --fg:#eceef2; --mut:#8d94a0; --acc:#5aa6ff; --ok:#3ccf7a; --bad:#ff6a63; } }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin:0; background:var(--bg); color:var(--fg); }
+body { font:16px/1.45 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+main { max-width:460px; margin:0 auto; padding:16px 14px 28px; }
+.card { background:var(--card); border-radius:18px; padding:18px; margin-bottom:12px; }
+.head { display:flex; align-items:center; gap:12px; }
+.ico { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-size:24px; background:var(--bd); }
+h1 { font-size:19px; margin:0; }
+.sub { color:var(--mut); font-size:14px; margin-top:2px; }
+.pill { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:13px; font-weight:600; background:var(--bd); }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--mut); }
+.pill.on .dot { background:var(--ok); } .pill.off .dot { background:var(--bad); }
+button, a.btn { display:block; width:100%; padding:15px; margin-top:10px; border:0; border-radius:12px; font:600 16px -apple-system, system-ui, sans-serif; text-align:center; text-decoration:none; cursor:pointer; background:var(--acc); color:var(--acc-fg); }
+button.sec, a.btn.sec { background:var(--bd); color:var(--fg); }
+button:disabled { opacity:.5; cursor:default; }
+.big { font-size:17px; padding:17px; }
+.st { margin:4px 0 0; font-weight:600; min-height:22px; }
 .ok { color:var(--ok); } .bad { color:var(--bad); } .mut { color:var(--mut); font-size:14px; }
-.addr { display:flex; gap:8px; align-items:center; margin-top:12px; }
-.addr code { flex:1; padding:12px; border:1px solid var(--bd); border-radius:10px; font:15px ui-monospace, monospace; overflow-wrap:anywhere; }
-.addr button { width:auto; margin:0; padding:12px 14px; }
-.timer { font:600 32px ui-monospace, monospace; margin:6px 0 0; }
-ul { padding-left:18px; margin:16px 0 0; } li { margin:4px 0; }
-.hide { display:none; }
+.ring { position:relative; width:150px; height:150px; margin:6px auto 4px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--acc) calc(var(--p,1) * 360deg), var(--bd) 0); }
+.ring::before { content:""; position:absolute; inset:10px; border-radius:50%; background:var(--card); }
+.ring b { position:relative; font:700 34px ui-monospace, "SF Mono", monospace; }
+.ring.done { background:var(--bd); } .ring.done b { color:var(--bad); }
+.cap { text-align:center; color:var(--mut); font-size:13px; }
+.addr { display:flex; gap:8px; align-items:stretch; margin-top:12px; }
+.addr code { flex:1; display:flex; align-items:center; padding:12px; border-radius:12px; background:var(--bd); font:15px ui-monospace, "SF Mono", monospace; overflow-wrap:anywhere; }
+.addr button { width:auto; margin:0; padding:12px 16px; }
+.steps { margin:12px 0 0; padding:0; list-style:none; display:flex; gap:6px; }
+.steps i { flex:1; height:5px; border-radius:3px; background:var(--bd); }
+.steps i.on { background:var(--acc); }
+ul.tips { padding-left:18px; margin:0; } ul.tips li { margin:5px 0; }
+.grow { flex:1; } .gap { margin-top:14px; } .gap8 { margin-top:8px; } .b { font-weight:600; }
+.hide { display:none !important; }
 </style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 <main>
-<div class="card">
-  <h1>Удалённый доступ</h1>
-  <div id="err" class="bad hide"></div>
-  <div id="ui" class="hide">
-    <button id="go">Открыть доступ</button>
-    <div id="st" class="st hide"></div>
+  <div class="card">
+    <div class="head">
+      <div class="ico">🖥</div>
+      <div class="grow">
+        <h1>Домашний ПК</h1>
+        <div class="sub" id="sub">Удалённый рабочий стол</div>
+      </div>
+      <span id="pc" class="pill hide"><span class="dot"></span><span id="pct"></span></span>
+    </div>
+    <div id="err" class="bad hide gap"></div>
+    <div id="off" class="hide gap">
+      <div class="bad b">ПК выключен или спит.</div>
+      <div class="mut">Включи его кнопкой «🖥 Включить ПК» в чате, дождись сообщения «ПК включился» и открой доступ заново.</div>
+      <button id="close" class="sec">Вернуться в чат</button>
+    </div>
+  </div>
+
+  <div id="ui" class="card hide">
+    <div id="pre">
+      <button id="go" class="big">🔑 Открыть доступ</button>
+      <div class="mut gap8">Порт откроется на 3 минуты только для IP этого устройства.</div>
+    </div>
+    <div id="prog" class="hide">
+      <div id="st" class="st"></div>
+      <div class="steps"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
     <div id="res" class="hide">
-      <div class="mut">Открыто ещё (новое подключение):</div>
-      <div id="tm" class="timer">3:00</div>
-      <div class="addr"><code id="ad"></code><button id="cp" class="sec">Скопировать</button></div>
-      <a id="rdp" class="btn sec" href="#">Открыть в приложении RDP</a>
+      <div id="ring" class="ring"><b id="tm">3:00</b></div>
+      <div class="cap">осталось для нового подключения</div>
+      <div class="addr"><code id="ad"></code><button id="cp" class="sec">Копировать</button></div>
+      <a id="rdp" class="btn" href="#">Открыть в приложении RDP</a>
       <button id="again" class="sec">Постучать ещё раз</button>
     </div>
   </div>
-  <ul class="mut">
-    <li>Открывай эту страницу на том же устройстве (или в той же сети), с которого будешь подключаться.</li>
-    <li>VPN и iCloud Private Relay на это время выключи.</li>
-    <li>Если не открылось из Telegram — в боте зажми кнопку, «Скопировать ссылку», и открой её в Chrome или Safari.</li>
-    <li>Уже начатое подключение через 3 минуты не обрывается.</li>
-  </ul>
-</div>
+
+  <div class="card">
+    <ul class="tips mut">
+      <li>Открывай на том устройстве (или в той же сети), с которого будешь подключаться.</li>
+      <li>VPN и iCloud Private Relay на это время выключи.</li>
+      <li>Логин и пароль — от учётной записи Windows на домашнем ПК.</li>
+      <li>Начатое подключение через 3 минуты не обрывается.</li>
+    </ul>
+  </div>
 </main>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+  const tg = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData !== undefined ? Telegram.WebApp : null;
+  const inTg = !!(tg && tg.platform && tg.platform !== 'unknown');
+  const hap = (k, t) => { try { if (inTg) tg.HapticFeedback[k](t); } catch (e) {} };
+
+  if (inTg) {
+    tg.ready(); tg.expand();
+    const th = tg.themeParams || {}, r = document.documentElement.style;
+    const map = { bg_color:'--bg', secondary_bg_color:'--bg', section_bg_color:'--card', text_color:'--fg', hint_color:'--mut', button_color:'--acc', button_text_color:'--acc-fg', destructive_text_color:'--bad' };
+    if (th.secondary_bg_color) r.setProperty('--bg', th.secondary_bg_color);
+    else if (th.bg_color) r.setProperty('--bg', th.bg_color);
+    for (const k in map) if (k !== 'bg_color' && k !== 'secondary_bg_color' && th[k]) r.setProperty(map[k], th[k]);
+    if (!th.section_bg_color && th.bg_color) r.setProperty('--card', th.bg_color);
+    try { tg.setHeaderColor('secondary_bg_color'); tg.setBackgroundColor('secondary_bg_color'); } catch (e) {}
+  }
+
+  // Параметры: #p=gw,k1,k2,k3,k4,rdp&s=1&t=unix (или старый формат #gw,k1,k2,k3,k4,rdp), можно и в ?query
+  const raw = decodeURIComponent((location.hash || '').slice(1) + '&' + (location.search || '').slice(1));
+  if (location.hash || location.search) history.replaceState(null, '', location.pathname);
+  const kv = {};
+  raw.split(/[&#]/).forEach(s => { const i = s.indexOf('='); if (i > 0) kv[s.slice(0, i)] = s.slice(i + 1); else if (s.indexOf(',') > 0 && !kv.p) kv.p = s; });
+
   const fail = m => { $('err').textContent = m; $('err').classList.remove('hide'); $('ui').classList.add('hide'); };
-  const parts = decodeURIComponent(location.hash.slice(1)).split(',');
-  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   const ipOk = s => /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/.test(s);
   const portOk = s => /^\d{1,5}$/.test(s) && +s >= 1 && +s <= 65535;
-  if (parts.length !== 6 || !ipOk(parts[0]) || !parts.slice(1).every(portOk)) {
-    fail('Ссылка неполная или устарела. Запроси новую в боте.');
-    return;
+  const parts = (kv.p || '').split(',');
+  if (parts.length !== 6 || !ipOk(parts[0]) || !parts.slice(1).every(portOk)) { fail('Ссылка неполная. Нажми «🔑 Открыть RDP» в боте ещё раз.'); return; }
+  const t = +kv.t;
+  if (t && Math.abs(Date.now() / 1000 - t) > 900) { fail('Ссылка устарела. Нажми «🔑 Открыть RDP» в боте ещё раз.'); return; }
+
+  if (kv.s === '1' || kv.s === '0') {
+    $('pc').classList.remove('hide');
+    $('pc').classList.add(kv.s === '1' ? 'on' : 'off');
+    $('pct').textContent = kv.s === '1' ? 'включён' : 'выключен';
   }
+  if (kv.s === '0') {
+    $('off').classList.remove('hide');
+    $('close').addEventListener('click', () => { if (inTg) tg.close(); else history.back(); });
+  }
+
   const gw = parts[0], knock = parts.slice(1, 5).map(Number), rdp = Number(parts[5]);
   const addr = gw + ':' + rdp;
   $('ui').classList.remove('hide');
   $('ad').textContent = addr;
   $('rdp').href = 'rdp://full%20address=s:' + addr;
+
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const hit = async (port, ms) => {
     const c = new AbortController();
-    const t = setTimeout(() => c.abort(), ms);
-    const t0 = Date.now();
+    const tt = setTimeout(() => c.abort(), ms);
     let timedOut = false;
     try { await fetch('https://' + gw + ':' + port + '/', { mode: 'no-cors', cache: 'no-store', signal: c.signal }); }
     catch (e) { timedOut = e && e.name === 'AbortError'; }
-    clearTimeout(t);
-    return { timedOut, ms: Date.now() - t0 };
+    clearTimeout(tt);
+    return { timedOut };
   };
   let timer = null;
   const countdown = () => {
     clearInterval(timer);
     const end = Date.now() + 180000;
     const tick = () => {
-      const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+      const ms = Math.max(0, end - Date.now()), s = Math.round(ms / 1000);
       $('tm').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-      if (!s) { clearInterval(timer); $('tm').classList.add('bad'); }
+      $('ring').style.setProperty('--p', (ms / 180000).toFixed(4));
+      if (!s) { clearInterval(timer); $('ring').classList.add('done'); hap('notificationOccurred', 'warning'); }
     };
-    $('tm').classList.remove('bad');
-    tick(); timer = setInterval(tick, 1000);
+    $('ring').classList.remove('done');
+    tick(); timer = setInterval(tick, 250);
   };
-  const st = (t, cls) => { $('st').textContent = t; $('st').className = 'st ' + (cls || ''); };
+  const steps = document.querySelectorAll('.steps i');
+  const st = (txt, cls) => { $('st').textContent = txt; $('st').className = 'st ' + (cls || ''); };
+  let busy = false;
   const run = async () => {
-    $('go').disabled = $('again').disabled = true;
-    $('st').classList.remove('hide');
+    if (busy) return; busy = true;
+    $('again').disabled = true;
+    $('pre').classList.add('hide'); $('res').classList.add('hide'); $('prog').classList.remove('hide');
+    steps.forEach(s => s.classList.remove('on'));
+    hap('impactOccurred', 'light');
     for (let i = 0; i < knock.length; i++) {
       st('Стучу… ' + (i + 1) + ' из ' + knock.length);
+      steps[i].classList.add('on');
       await hit(knock[i], 400);
       await sleep(200);
     }
-    st('Проверяю порт…');
+    st('Проверяю порт…'); steps[4].classList.add('on');
     const r = await hit(rdp, 5000);
-    if (!r.timedOut) st('✅ Порт, похоже, открыт. Подключайся.', 'ok');
-    else st('⚠️ Порт, похоже, закрыт. Выключи VPN и постучи ещё раз.', 'bad');
-    $('go').classList.add('hide');
+    if (!r.timedOut) { st('✅ Доступ открыт. Подключайся.', 'ok'); hap('notificationOccurred', 'success'); }
+    else { st('⚠️ Порт, похоже, закрыт. Выключи VPN и постучи ещё раз.', 'bad'); hap('notificationOccurred', 'error'); }
     $('res').classList.remove('hide');
     countdown();
-    $('again').disabled = false;
+    $('again').disabled = false; busy = false;
   };
   $('go').addEventListener('click', run);
   $('again').addEventListener('click', run);
   $('cp').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(addr); }
-    catch (e) { const r = document.createRange(); r.selectNodeContents($('ad')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); }
-    $('cp').textContent = 'Готово';
-    setTimeout(() => { $('cp').textContent = 'Скопировать'; }, 1500);
+    catch (e) { const rg = document.createRange(); rg.selectNodeContents($('ad')); const s = getSelection(); s.removeAllRanges(); s.addRange(rg); document.execCommand('copy'); }
+    $('cp').textContent = 'Готово'; hap('notificationOccurred', 'success');
+    setTimeout(() => { $('cp').textContent = 'Копировать'; }, 1500);
   });
 })();
 </script>
