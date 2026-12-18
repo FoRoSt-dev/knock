@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https:; script-src https://telegram.org/js/telegram-web-app.js 'sha256-OgH86X6yzZjSwLNuLR2oDEfWGahHctcreP37m7VExzc='; style-src 'sha256-atIpyPoGMJdg+MXjJyAATUBOK1aP00IqwSnBRnnyN20='; img-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https:; script-src https://telegram.org/js/telegram-web-app.js 'sha256-iVn+h4DJ19IdJXwlOdz/Sb+QVo9qILDRS3EdghEZGts='; style-src 'sha256-atIpyPoGMJdg+MXjJyAATUBOK1aP00IqwSnBRnnyN20='; img-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Доступ</title>
 <style>
 :root { color-scheme: light dark; --bg:#f1f2f6; --card:#fff; --fg:#14161a; --mut:#707784; --acc:#2a8bf2; --acc-fg:#fff; --ok:#1f9d55; --bad:#e0413a; --bd:rgba(127,127,127,.18); }
@@ -59,8 +59,8 @@ ul.tips { padding-left:18px; margin:0; } ul.tips li { margin:5px 0; }
     <div id="err" class="bad hide gap"></div>
     <div id="off" class="hide gap">
       <div class="bad b">ПК выключен или спит.</div>
-      <div class="mut">Включи его кнопкой «🖥 Включить ПК» в чате, дождись сообщения «ПК включился» и открой доступ заново.</div>
-      <button id="close" class="sec">Вернуться в чат</button>
+      <div class="mut">Включи его, дождись в чате сообщения «ПК включился» и открой это окно заново.</div>
+      <button id="wake" class="hide">🖥 Включить ПК</button>
     </div>
   </div>
 
@@ -120,17 +120,24 @@ ul.tips { padding-left:18px; margin:0; } ul.tips li { margin:5px 0; }
   const portOk = s => /^\d{1,5}$/.test(s) && +s >= 1 && +s <= 65535;
   const parts = (kv.p || '').split(',');
   if (parts.length !== 6 || !ipOk(parts[0]) || !parts.slice(1).every(portOk)) { fail('Ссылка неполная. Нажми «🔑 Открыть RDP» в боте ещё раз.'); return; }
-  const t = +kv.t;
-  if (t && Math.abs(Date.now() / 1000 - t) > 900) { fail('Ссылка устарела. Нажми «🔑 Открыть RDP» в боте ещё раз.'); return; }
+  const t = +kv.t, fresh = !t || Math.abs(Date.now() / 1000 - t) < 900;
+  const bot = /^[A-Za-z0-9_]{5,32}$/.test(kv.b || '') ? kv.b : '';
 
-  if (kv.s === '1' || kv.s === '0') {
+  if (fresh && (kv.s === '1' || kv.s === '0')) {
     $('pc').classList.remove('hide');
     $('pc').classList.add(kv.s === '1' ? 'on' : 'off');
     $('pct').textContent = kv.s === '1' ? 'включён' : 'выключен';
   }
-  if (kv.s === '0') {
+  if (fresh && kv.s === '0') {
     $('off').classList.remove('hide');
-    $('close').addEventListener('click', () => { if (inTg) tg.close(); else history.back(); });
+    if (bot) {
+      $('wake').classList.remove('hide');
+      $('wake').addEventListener('click', () => {
+        const u = 'https://t.me/' + bot + '?start=wake';
+        hap('impactOccurred', 'medium');
+        if (inTg) { tg.openTelegramLink(u); setTimeout(() => tg.close(), 300); } else location.href = u;
+      });
+    }
   }
 
   const gw = parts[0], knock = parts.slice(1, 5).map(Number), rdp = Number(parts[5]);
